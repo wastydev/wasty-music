@@ -1,0 +1,13 @@
+﻿node_modules/
+.env
+.env.*
+!.env.example
+data/
+logs/
+backups/
+lavalink/application.yml
+lavalink/plugins/
+lavalink/Lavalink.jar
+*.db*
+.DS_Store
+.archive/

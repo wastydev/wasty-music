@@ -1,0 +1,11 @@
+﻿node_modules/
+package-lock.json
+data/
+logs/
+backups/
+docs/
+lavalink/application.yml
+lavalink/application.example.yml
+lavalink/plugins/
+lavalink/*.jar
+.archive/

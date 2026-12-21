@@ -1,0 +1,81 @@
+# Wasty Music örnek Lavalink 4 konfigürasyonu.
+# Bu dosya application.yml olarak kopyalanır; gerçek password .env'ten gelir.
+
+server:
+  address: 127.0.0.1
+  port: 2333
+
+lavalink:
+  plugins:
+    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
+    # Resmi 1.18.2 jar'ı Android VR OAuth içermez; README'deki
+    # scripts/build-youtube-plugin.sh ile derlenen jar'ı lavalink/plugins/
+    # altına koyun (aşağı bkz.).
+    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
+  pluginsDir: ./plugins
+  server:
+    password: "${LAVALINK_PASSWORD}"
+    sources:
+      youtube: false
+      bandcamp: true
+      soundcloud: true
+      twitch: true
+      vimeo: true
+      # http kaynağı varsayılan kapalıdır (SSRF/redirect riski); açılacaksa README'deki
+      # egress kısıtı ve yalnız güvenilir kaynak notu gerekir.
+      http: false
+      local: false
+    filters:
+      volume: true
+      equalizer: true
+      karaoke: true
+      timescale: true
+      tremolo: true
+      vibrato: true
+      distortion: true
+      rotation: true
+      channelMix: true
+      lowPass: true
+    opusEncodingQuality: 10
+    resamplingQuality: HIGH
+    bufferDurationMs: 400
+    frameBufferDurationMs: 5000
+
+plugins:
+  youtube:
+    enabled: true
+    # YouTube akışı için Android VR + TV istemcileri ve OAuth açık olmalıdır.
+    # OAuth olmadan YouTube "This video requires login" / boş sonuç döndürür.
+    clients:
+      - ANDROID_VR
+      - TV
+    oauth:
+      enabled: true
+      # TV ve Android VR farklı Google OAuth istemcileri kullanır; iki ayrı
+      # refresh token gerekir (birbirinin yerine kullanılamaz).
+      # İlk kurulumda değerleri boş bırakın: Lavalink loglarına
+      # "OAUTH INTEGRATION (TV|VR): ... enter code ..." satırı düşer,
+      # google.com/device adresinde burner hesapla onaylayın ve
+      # logdaki refresh token'ı .env'e YOUTUBE_TV_REFRESH_TOKEN /
+      # YOUTUBE_VR_REFRESH_TOKEN olarak yazın (README > YouTube OAuth).
+      tv:
+        refreshToken: "${YOUTUBE_TV_REFRESH_TOKEN:}"
+      vr:
+        refreshToken: "${YOUTUBE_VR_REFRESH_TOKEN:}"
+  lavasrc:
+    providers:
+      - 'ytsearch:"%ISRC%"'
+      - "ytsearch:%QUERY%"
+    sources:
+      spotify: true
+      applemusic: true
+      deezer: false
+      tidal: false
+      qobuz: false
+      ytdlp: false
+    spotify:
+      clientId: "${SPOTIFY_CLIENT_ID:}"
+      clientSecret: "${SPOTIFY_CLIENT_SECRET:}"
+      countryCode: "TR"
+    deezer:
+      # arl: "${DEEZER_ARL:}" (LavaSrc 4'te ARL zorunlu; kaynak kapalıyken etkisiz)
